@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Dashboard - Video Analysis</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎥</text></svg>">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="navbar-brand">🎥 <span>AI Knowledge Hub</span></a>
+    <div class="navbar-links">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+    </div>
+</nav>
+
+<div class="dashboard-wrapper">
+    
+    <!-- Left Panel: Video Context -->
+    <div class="side-panel glass">
+        <div class="panel-header">
+            <h3>📜 Video Context</h3>
+            <div class="action-buttons">
+                <button onclick="downloadPDF()" title="Download PDF Report">📄 PDF</button>
+                <button onclick="window.location.href='index.html'" title="Process New Video">➕ New</button>
+            </div>
+        </div>
+
+        <div class="scroll-content">
+            <section class="info-section">
+                <h4>✨ Executive Summary</h4>
+                <div id="summaryDiv" class="content-box">
+                    <div class="loading"></div> Analyzing video content...
+                </div>
+            </section>
+
+            <section class="info-section">
+                <h4>📝 Full Transcript</h4>
+                <div id="transcriptDiv" class="content-box transcript-box">
+                    <div class="loading"></div> Loading transcript...
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Center Panel: Video Player -->
+    <div class="video-panel glass">
+        <div class="panel-header">
+            <h3>🎥 Video Player</h3>
+        </div>
+        <div class="video-container">
+            <div id="videoPlayer" class="video-placeholder">
+                <div class="loading"></div> Loading video...
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Panel: AI Chat -->
+    <div class="main-chat glass">
+        <div class="chat-header">
+            <h3>🤖 AI Assistant</h3>
+            <span class="badge">Online</span>
+        </div>
+        
+        <div id="chatBox" class="chat-messages">
+            <div class="ai-msg">
+                <strong>AI:</strong><br>
+                Hello! I've analyzed the video. Ask me anything about the content!
+            </div>
+        </div>
+
+        <div class="chat-input-area">
+            <div class="input-group">
+                <input 
+                    id="questionInput" 
+                    type="text" 
+                    placeholder="Ask a question about the video..." 
+                    onkeypress="if(event.key === 'Enter') ask()"
+                    autocomplete="off"
+                >
+                <button onclick="ask()" title="Send message">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<a id="silentDownload" style="display: none;"></a>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script type="module" src="js/qa.js"></script>
+</body>
+</html>

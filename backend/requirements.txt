@@ -1,0 +1,12 @@
+flask
+flask-cors
+yt-dlp
+openai-whisper
+sentence-transformers
+scikit-learn
+google-genai
+reportlab
+Pillow
+python-dotenv
+torch
+numpy

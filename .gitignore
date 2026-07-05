@@ -1,0 +1,11 @@
+.env
+*.pyc
+__pycache__/
+processed_videos/
+*.db
+outputs/
+uploads/
+venv/
+.venv/
+.vscode/
+node_modules/
