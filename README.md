@@ -1,115 +1,129 @@
-# 🎥 YouTube AI Knowledge Hub
+# YouTube AI Knowledge Hub
 
-*Turn any YouTube video into your personal AI-powered study buddy!*
+Transcribe, summarize, and chat with any YouTube video using AI. Dropping a URL gives you a full transcript, an AI-generated summary, and a Q&A interface that answers questions based only on the video content.
 
-Ever watched a long YouTube video and wished you could just ask it questions? Or needed to quickly find that one important point buried in a 2-hour lecture? This app does exactly that – it downloads YouTube videos, transcribes them using AI, and lets you chat with the content like you're talking to the video creator themselves.
+## Features
 
-## ✨ What This App Does
+- **YouTube URL or file upload** — paste a link or upload audio/video (mp3, mp4, wav, m4a, webm)
+- **AI transcription** — powered by Whisper for accurate speech-to-text
+- **Smart summarization** — Gemini 2.5 generates concise executive summaries
+- **Q&A on video content** — ask questions and get answers grounded in the transcript using RAG
+- **PDF reports** — downloadable reports with summary, transcript, and chat history
+- **Streaming progress** — real-time feedback during processing
+- **Embedding cache** — first question processes the transcript; follow-ups are instant
 
-🎯 **Drop in a YouTube URL** → Get an instant AI transcript  
-🧠 **Ask any question** → Get answers based only on the video content  
-📄 **Download a beautiful PDF** → Complete with summary, transcript, and your Q&A session  
-⚡ **Lightning fast** → Cached embeddings make follow-up questions instant  
+## Tech Stack
 
-## 🚨 Quick Security Note
+| Component | Technology |
+|-----------|-----------|
+| Backend | Python, Flask |
+| Frontend | Vanilla JS, CSS |
+| Transcription | OpenAI Whisper |
+| LLM / Embeddings | Google Gemini 2.5 |
+| Similarity Search | Sentence Transformers + cosine similarity |
+| PDF Generation | WeasyPrint / HTML-to-PDF |
+| Audio Processing | FFmpeg / yt-dlp |
 
-**Hey! Before you start:**
-
-The API key in your `.env` file might be visible in this repo. Here's how to fix that in 30 seconds:
-
-1. **Get a fresh API key** from [Google AI Studio](https://aistudio.google.com/app/apikey)
-2. **Replace the key** in your `.env` file
-3. **Double-check** your `.env` is in `.gitignore` (it should be!)
+## Quick Start
 
 ```bash
-# If .env was accidentally committed, remove it:
-git rm --cached .env
-git add .gitignore
-```
+# Clone the repo
+git clone https://github.com/<your-username>/youtube-ai-knowledge-hub
+cd youtube-ai-knowledge-hub
 
-## 🏃‍♂️ Quick Start
-
-**Option 1: Super Easy (Windows)**
-```bash
-# Just double-click this file:
-start.bat
-```
-
-**Option 2: Manual Setup**
-```bash
-# Install the magic
+# Set up backend
 cd backend
 pip install -r requirements.txt
 
-# Add your API key to .env (copy from .env.example)
-# Then start the show:
+# Configure your API key
+cp ../.env.example ../.env
+# Edit .env and set GEMINI_API_KEY (get one at https://aistudio.google.com/app/apikey)
+
+# Run
 python app.py
 ```
 
-**Open your browser:** http://127.0.0.1:5000
+Open **http://127.0.0.1:5000** in your browser.
 
-## 🎮 How to Use
+> See [QUICKSTART.md](QUICKSTART.md) for detailed setup including FFmpeg requirements and troubleshooting.
 
-1. **Paste any YouTube URL** (lectures, podcasts, tutorials, whatever!)
-2. **Watch the magic happen** – download → transcribe → summarize (takes 1-3 minutes)
-3. **Start asking questions** like:
-   - "What were the main points about machine learning?"
-   - "Did they mention any book recommendations?"
-   - "Summarize the section about climate change"
-4. **Download your PDF report** with everything included
+## Usage
 
-## 🔐 Privacy & Security
+1. Paste a YouTube URL or upload a media file
+2. Wait for download → transcription → summarization (typically 1–3 min)
+3. Ask questions about the video content
+4. Download a PDF report with everything included
 
-**Your data stays yours:**
-- ✅ Videos processed locally on your machine
-- ✅ Only relevant text snippets sent to AI (not full transcripts)
-- ✅ File size limits (100MB max)
-- ✅ Automatic cleanup of old files
-- ✅ No tracking, no data collection
+## Project Structure
 
-## ⚙️ Customize Your Experience
-
-Edit your `.env` file to tweak things:
-
-```env
-MAX_FILE_SIZE_MB=100          # How big can uploaded files be?
-MAX_PROCESSED_VIDEOS=50       # How many videos to keep before cleanup?
-ALLOWED_ORIGINS=http://localhost:3000  # CORS settings
+```
+youtube_app/
+├── backend/
+│   ├── app.py                  # Flask entry point
+│   ├── config.py               # Environment-based configuration
+│   ├── requirements.txt
+│   ├── routes/
+│   │   ├── video_routes.py     # /process, /list_videos, /get_video
+│   │   ├── qa_routes.py        # /ask
+│   │   └── download_routes.py  # PDF download
+│   ├── services/
+│   │   ├── youtube_downloader.py
+│   │   ├── transcriber.py
+│   │   ├── summarizer.py
+│   │   └── pdf_generator.py
+│   ├── models/
+│   │   ├── video_model.py
+│   │   └── qa_model.py
+│   └── utils/
+│       └── file_utils.py
+├── frontend/
+│   ├── index.html              # Landing page (URL/file input)
+│   ├── dashboard.html          # Processed video grid
+│   ├── qa.html                 # Three-panel Q&A interface
+│   ├── css/style.css
+│   └── js/
+│       ├── config.js
+│       ├── upload.js
+│       ├── dashboard.js
+│       └── qa.js
+├── .env.example
+├── .gitignore
+├── start.bat                   # Windows one-click launcher
+└── run.sh                      # Linux/macOS launcher
 ```
 
-## 🚀 Cool Features Under the Hood
+## Configuration
 
-- **Smart AI Chunking** – Breaks videos into digestible pieces for better answers
-- **Embedding Cache** – First question takes time, rest are instant
-- **RAG Technology** – Only sends relevant parts to AI, not everything
-- **Beautiful PDFs** – Professional reports with thumbnails and chat history
-- **Real-time Progress** – Watch your video get processed step by step
-- **Multiple Formats** – Upload your own audio files too (mp3, mp4, wav, m4a, webm)
+All settings are managed through environment variables in `.env`:
 
-## 🤔 Troubleshooting
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `GEMINI_API_KEY` | — | Google Gemini API key (required) |
+| `FLASK_HOST` | `127.0.0.1` | Server bind address |
+| `FLASK_PORT` | `5000` | Server port |
+| `FLASK_DEBUG` | `True` | Enable debug mode |
+| `MAX_FILE_SIZE_MB` | `100` | Maximum upload file size |
+| `MAX_PROCESSED_VIDEOS` | `50` | Videos kept before cleanup |
 
-**App won't start?**
-- Make sure you have Python 3.8+ installed
-- Check if FFmpeg is installed (needed for audio processing)
-- Verify your API key is valid
+## Privacy
 
-**Download stuck?**
-- Some videos might be region-blocked or private
-- Try a different video to test
-- Check your internet connection
+- All video processing runs locally on your machine
+- Only relevant transcript snippets are sent to the AI (not full content)
+- No data is collected or sent to third parties beyond the Gemini API
+- Old files are cleaned up automatically
 
-**Questions not working?**
-- Wait 15-20 seconds if you hit rate limits
-- Make sure the video actually contains speech
-- Try rephrasing your question
+## Requirements
 
-## 💡 Pro Tips
+- Python 3.8+
+- FFmpeg (for audio extraction)
+- 4 GB RAM minimum (8 GB recommended)
+- 5 GB free disk space (for Whisper and embedding models on first run)
+- Google Gemini API key
 
-- **Best results:** Use videos with clear speech (lectures, interviews, tutorials)
-- **Ask specific questions:** "What did they say about X?" works better than "Tell me everything"
-- **Follow-up questions:** After the first question, responses are lightning fast thanks to caching
-- **PDF reports:** Perfect for sharing insights with colleagues or keeping notes
+## License
+
+MIT
 
 ---
 
-*Built with ❤️ using Flask, Whisper AI, Gemini 2.5, and a lot of coffee*
+*Built with Flask, Whisper AI, Google Gemini 2.5, Sentence Transformers, and yt-dlp.*

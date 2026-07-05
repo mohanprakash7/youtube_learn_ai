@@ -1,65 +1,69 @@
 # Quick Start Guide
 
-## Option 1: Automated Setup (Recommended)
+## Prerequisites
 
-Double-click `start.bat` in the project root folder. This will:
-1. Install all dependencies automatically
-2. Start the Flask server
-3. Open your browser to http://127.0.0.1:5000
+- **Python 3.8+** — [Download](https://www.python.org/downloads/)
+- **FFmpeg** — Required for audio extraction. [Installation guide](https://ffmpeg.org/download.html)
+  - Windows: `winget install FFmpeg` or download from [gyan.dev](https://www.gyan.dev/ffmpeg/builds/)
+  - macOS: `brew install ffmpeg`
+  - Linux: `sudo apt install ffmpeg`
+- **Google Gemini API key** — Get one free at [Google AI Studio](https://aistudio.google.com/app/apikey)
 
-## Option 2: Manual Setup
+## Setup
 
-### Step 1: Install Dependencies
+### 1. Clone and configure
 
-Open Command Prompt in the project folder and run:
+```bash
+git clone https://github.com/<your-username>/youtube-ai-knowledge-hub
+cd youtube-ai-knowledge-hub
+cp .env.example .env
+```
+
+Edit `.env` and set your `GEMINI_API_KEY`.
+
+### 2. Install backend dependencies
 
 ```bash
 cd backend
 pip install -r requirements.txt
 ```
 
-**Note:** This will download 2-5 GB of AI models (Whisper, Sentence Transformers, PyTorch). 
-It may take 10-20 minutes depending on your internet speed.
+> **First run note:** This downloads Whisper, Sentence Transformers, and PyTorch (~2–5 GB total). It can take 10–20 minutes depending on your connection.
 
-### Step 2: Configure API Key
-
-1. Open `.env` file in the project root
-2. Replace `your_api_key_here` with your actual Gemini API key
-3. Get a key from: https://aistudio.google.com/app/apikey
-
-### Step 3: Run the Server
+### 3. Start the server
 
 ```bash
-cd backend
 python app.py
 ```
 
-### Step 4: Open Browser
+### 4. Open the app
 
-Visit: http://127.0.0.1:5000
+Visit **http://127.0.0.1:5000** in your browser.
+
+## Windows Auto-Start
+
+Double-click `start.bat` in the project root. It installs dependencies and starts the server automatically.
+
+## Linux / macOS
+
+```bash
+chmod +x run.sh
+./run.sh
+```
 
 ## Troubleshooting
 
-### "Module not found" errors
-Run: `pip install -r requirements.txt` again
+| Issue | Solution |
+|-------|----------|
+| `ModuleNotFoundError` | Run `pip install -r requirements.txt` again |
+| Port 5000 in use | Change `FLASK_PORT` in `.env` (e.g., `5001`) |
+| API key errors | Verify `GEMINI_API_KEY` is set correctly in `.env` |
+| FFmpeg not found | Install FFmpeg and ensure it's in your `PATH` |
+| Download fails | The video may be private or region-restricted |
+| Out of memory | Close other applications; Whisper requires ~2 GB RAM |
 
-### Port 5000 already in use
-Edit `.env` and change `FLASK_PORT=5000` to another port like `5001`
+## Next Steps
 
-### API key errors
-Make sure your Gemini API key is correctly set in `.env`
-
-## Features
-
-- Paste any YouTube URL to process
-- AI transcription with Whisper
-- Smart summarization with Gemini 2.5
-- Ask questions about the video content
-- Download PDF reports
-
-## System Requirements
-
-- Python 3.8 or higher
-- 4GB RAM minimum (8GB recommended)
-- 5GB free disk space
-- Internet connection for API calls
+- Process your first video on the landing page
+- Browse processed videos on the Dashboard
+- Ask questions and download PDF reports from the Q&A page

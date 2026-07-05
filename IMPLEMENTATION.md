@@ -1,69 +1,117 @@
-# High Priority Implementation Summary
+# Architecture Overview
 
-## ✅ Completed Features
+## System Flow
 
-### 1. Backend API Endpoints (app.py)
-- **GET /list_videos** - Lists all processed videos with metadata
-  - Returns video ID, title, summary preview, creation date
-  - Sorted by most recent first
-  
-- **GET /get_video/<folder_name>** - Retrieves full video data
-  - Returns transcript, summary, PDF URL, and folder path
-  - Used when clicking on a video in dashboard
+```
+User Input (URL / File)
+        │
+        ▼
+  ┌─────────────┐
+  │  /process   │  Streaming SSE endpoint
+  └──────┬──────┘
+         │
+    ┌────┴────┐
+    │ Download│  yt-dlp (YouTube) or direct upload
+    └────┬────┘
+         │
+    ┌────┴────┐
+    │Transcribe│  Whisper (local model)
+    └────┬────┘
+         │
+    ┌────┴────┐
+    │Summarize │  Gemini 2.5
+    └────┬────┘
+         │
+    ┌────┴────┐
+    │  PDF    │  HTML → PDF via WeasyPrint
+    └────┬────┘
+         │
+    ┌────┴────────┐
+    │ COMPLETED   │  Redirect to Q&A page
+    └─────────────┘
+```
 
-### 2. Real Dashboard Functionality (dashboard.js)
-- Replaced demo cards with real data fetching
-- Loads all processed videos from backend
-- Displays video title, summary preview, and date
-- Click on any video to load it in the Q&A interface
-- Shows helpful messages when no videos exist
+## API Endpoints
 
-### 3. File Upload UI (index.html + upload.js)
-- Added file picker button with support for: mp3, mp4, wav, m4a, webm
-- Shows selected file name and size
-- Handles both YouTube URLs and file uploads
-- Unified processing flow for both input types
-- Visual feedback during file selection
+### `POST /process`
+Streams progress updates via Server-Sent Events (SSE). Accepts either:
+- `Content-Type: application/json` with `{ "url": "..." }` (YouTube URL)
+- `multipart/form-data` with a `file` field (audio/video upload)
 
-### 4. Enhanced Styling (style.css)
-- Video grid layout with responsive design
-- Hover effects on video cards
-- Proper spacing and animations
-- Mobile-friendly grid that adapts to screen size
+Returns a `COMPLETED:` event with `{ transcript, summary, pdf_url, video_folder }`.
 
-## 🎯 How It Works
+### `GET /list_videos`
+Returns all processed videos with metadata (title, summary preview, creation date, status, source type).
 
-### Upload Flow:
-1. User enters YouTube URL OR uploads a file
-2. Frontend sends request to /process endpoint
-3. Backend streams progress updates
-4. On completion, redirects to Q&A page
+### `GET /get_video/<folder_name>`
+Returns full transcript, summary, PDF URL, video folder path, and metadata for a specific video.
 
-### Dashboard Flow:
-1. Dashboard loads and fetches /list_videos
-2. Displays all processed videos in grid
-3. User clicks a video
-4. Fetches full data via /get_video/<id>
-5. Stores in localStorage and opens Q&A page
+### `POST /ask`
+Accepts `{ question, transcript, video_folder }`. Uses RAG to retrieve relevant transcript chunks via Sentence Transformers embeddings and answers with Gemini 2.5.
 
-### Q&A Flow:
-1. Loads transcript/summary from localStorage
-2. User asks questions
-3. Backend uses RAG with embeddings for context
-4. AI responds based on relevant transcript chunks
+### `GET /download_pdf/<folder_name>`
+Downloads the generated PDF report.
 
-## 📁 Files Modified
+### `GET /download_pdf_with_chat/<folder_name>`
+Downloads a PDF that includes the Q&A chat history.
 
-1. `backend/app.py` - Added 2 new endpoints
-2. `frontend/js/dashboard.js` - Complete rewrite with real data
-3. `frontend/index.html` - Added file upload UI
-4. `frontend/js/upload.js` - Added file upload handling
-5. `frontend/css/style.css` - Added video grid styles
+## Frontend Architecture
 
-## 🚀 Ready to Use
+Three pages, all served statically by Flask:
 
-All high priority features are now implemented and ready for testing!
+| Page | Route | Purpose |
+|------|-------|---------|
+| Landing | `/` → `index.html` | URL input, file upload, process button, progress tracker |
+| Dashboard | `/dashboard.html` | Grid of processed videos with thumbnails |
+| Q&A | `/qa.html` | Three-panel: summary/transcript, YouTube player, AI chat |
 
-Run the app:
-- Backend: `python backend/app.py`
-- Frontend: Open `frontend/index.html` in browser or use live server
+State is passed between pages via `localStorage` (transcript, summary, pdf_url, video_folder).
+
+## Data Flow: Q&A (RAG)
+
+```
+User Question
+       │
+       ▼
+  ┌─────────────────┐
+  │  Embed question  │  Sentence Transformers
+  └────────┬────────┘
+           │
+           ▼
+  ┌─────────────────────┐
+  │  Cosine similarity   │  Compare against cached transcript chunks
+  │  on chunk embeddings │
+  └────────┬────────────┘
+           │
+           ▼
+  ┌─────────────────────┐
+  │  Top-k chunks sent   │
+  │  to Gemini with      │
+  │  question + prompt   │
+  └────────┬────────────┘
+           │
+           ▼
+       AI Response
+```
+
+Embeddings are cached per video folder so the first question triggers processing but follow-ups are instant.
+
+## Storage Layout
+
+```
+backend/processed_videos/
+└── yt_<video_id>/
+    ├── audio.mp3          # Downloaded/extracted audio
+    ├── transcript.txt     # Whisper output
+    ├── summary.txt        # Gemini summary
+    ├── report.pdf         # Generated PDF
+    ├── embeddings.npy     # Cached chunk embeddings
+    └── chunks.json        # Transcript chunks with metadata
+```
+
+## Key Design Decisions
+
+- **SSE for progress** — Instead of polling, the `/process` endpoint streams real-time updates so the UI can show step-by-step progress without WebSocket complexity
+- **localStorage for state** — Simple key-value pass-through between pages avoids a state management library
+- **RAG over full transcript** — Sending only relevant chunks to the LLM reduces token usage and improves answer relevance
+- **Embedding cache** — Sentence Transformers embeddings are persisted per video so repeated questions are fast
